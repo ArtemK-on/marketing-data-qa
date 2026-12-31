@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 from marketing_data_qa.web import make_server
 
@@ -18,7 +18,7 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             page.click("#demo")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('Example loaded')")
+            expect(page.locator("#status")).to_contain_text("Example loaded")
             page.click("#run")
             page.wait_for_selector("#results", state="visible")
             assert page.locator("#groups").inner_text() == "2"
@@ -39,7 +39,7 @@ def main():
             assert page.locator("#groups").inner_text() == "2"
             page.locator("#end").fill("2026-10-01")
             page.click("#run")
-            page.wait_for_function("document.querySelector('#status').classList.contains('error')")
+            page.locator("#status.error").wait_for(state="visible")
             assert page.locator("#results").is_hidden()
             assert not errors, errors
             browser.close()
