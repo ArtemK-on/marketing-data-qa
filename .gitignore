@@ -10,3 +10,9 @@ __pycache__/
 !examples/*.csv
 !examples/report.json
 !examples/report.html
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite*
+*.db-*
+!marketing_data_qa/web.html

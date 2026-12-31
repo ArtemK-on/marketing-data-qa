@@ -42,7 +42,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual(len(result["report"]["groups"]), 2)
         self.assertEqual(result["report"]["groups"][1]["cohort_revenue"], "500")
         self.assertFalse(result["report"]["provisional"])
-        self.assertIn("v0.2.0", result["html"])
+        self.assertIn("v0.3.0", result["html"])
         self.assertNotIn("C001", result["html"])
         self.assertNotIn("C001", json.dumps(result["report"]))
         self.assertIn("frame-ancestors 'none'", self.csp)

@@ -2,6 +2,10 @@
 
 A local-first, dependency-free Python utility that audits ad-spend, CRM lead and payment CSV exports before calculating acquisition-cohort metrics. It is designed for marketers who need to reconcile reports without multiplying revenue through database joins or mistaking repeat payments for new customers.
 
+## Connected service preview (v0.3)
+
+A new optional direct Google Ads sync worker and read-only MCP interface are available. They can be run on an independent server via a scheduler, with SQLite snapshots and synthetic/demo tests. See [connected service architecture and setup](docs/connected-service.md). Live provider authorization and hosting are not configured; other provider integrations are planned. The offline CSV workflow remains available.
+
 ## What it checks
 
 - Duplicate IDs and conflicting duplicate records; exact duplicates are collapsed and conflicting keys excluded.
@@ -9,7 +13,7 @@ A local-first, dependency-free Python utility that audits ad-spend, CRM lead and
 - Cohort maturity, payments after the report cutoff date, and an empty selected cohort (reported as an error, not a clean reconciliation).
 - Spend, CPL, cost per paying lead, observed new-payer CAC and cohort ROAS by campaign and currency.
 
-No API keys, uploads, accounts, analytics trackers or external services are needed. The input data is processed locally. The JSON output includes line numbers, counts and campaign-level aggregates, not raw customer IDs. Keep real input files and reports outside this repository.
+The offline audit needs no API keys, uploads, accounts, analytics trackers or external services. The input data is processed locally. The optional sync worker separately requires authorized platform access. The JSON output includes line numbers, counts and campaign-level aggregates, not raw customer IDs. Keep real input files and reports outside this repository.
 
 ## Quick start — browser interface
 
@@ -61,10 +65,11 @@ python -m unittest discover -s tests -v
 
 Please report reproducible issues using synthetic data only. Describe what you expected, what happened, the command and Python version. Small pull requests with tests are welcome. Do not post real CRM exports or secrets.
 
-Next roadmap: configurable column mappings and CSV report export, reconciliation against platform-reported revenue, and configurable refund handling. These are proposed enhancements, not implemented functionality. Feedback from real marketing workflows will drive prioritization.
+Next roadmap: live Google Ads test, Meta/TikTok and Shopify/CRM integrations, stable attribution mappings, refunds, and secure hosted operation. These are proposed enhancements, not implemented functionality. Feedback from real marketing workflows will drive prioritization.
 
 ## Release notes
 
+- **0.3.0**: experimental Google Ads sync worker, atomic cached snapshots, optional read-only STDIO MCP tools, deployment roadmap. Live authorization not tested.
 - **0.2.0**: local browser interface, synthetic demo, HTML/JSON downloads, HTTP request validation and automated interface smoke tests.
 - **0.1.0**: initial command-line auditor and synthetic example.
 
