@@ -11,9 +11,19 @@ A local-first, dependency-free Python utility that audits ad-spend, CRM lead and
 
 No API keys, uploads, accounts, analytics trackers or external services are needed. The input data is processed locally. The JSON output includes line numbers, counts and campaign-level aggregates, not raw customer IDs. Keep real input files and reports outside this repository.
 
-## Quick start
+## Quick start — browser interface
 
-Python 3.10 or later. Download or clone this repository, open a terminal in its root and run:
+Python 3.10 or later. [Download the ZIP](https://github.com/ArtemK-on/marketing-data-qa/archive/refs/heads/main.zip) or clone this repository and unpack it. Open a terminal in its root and run:
+
+```bash
+python -m marketing_data_qa.web
+```
+
+On macOS/Linux use `python3` if `python` is unavailable; on Windows use `py -3` if needed. Your default browser opens a local page. Select the three CSVs, choose the cohort dates and payment window, and click **Run audit**. The example button loads synthetic data; download HTML or JSON results directly. No external server or Python packages are required. The local server listens only on 127.0.0.1 on a random port, doesn't write input to disk, and rejects requests from other web origins. The browser may retain downloads, so handle reports as sensitive business information. Up to 20 MiB per combined request. Ctrl+C in the terminal stops the server.
+
+## Command-line interface
+
+For repeatable jobs and automation, run:
 
 ```bash
 python -m marketing_data_qa --ads examples/ads.csv --leads examples/leads.csv --payments examples/payments.csv --start 2026-11-01 --end 2026-11-02 --as-of 2026-12-31 --window-days 30 --output report.json --html report.html
@@ -51,7 +61,12 @@ python -m unittest discover -s tests -v
 
 Please report reproducible issues using synthetic data only. Describe what you expected, what happened, the command and Python version. Small pull requests with tests are welcome. Do not post real CRM exports or secrets.
 
-Initial roadmap: add configurable column mappings, CSV report export, reconciliation against platform-reported revenue, and configurable refund handling. These are proposed enhancements, not implemented functionality. Feedback from real marketing workflows will drive prioritization.
+Next roadmap: configurable column mappings and CSV report export, reconciliation against platform-reported revenue, and configurable refund handling. These are proposed enhancements, not implemented functionality. Feedback from real marketing workflows will drive prioritization.
+
+## Release notes
+
+- **0.2.0**: local browser interface, synthetic demo, HTML/JSON downloads, HTTP request validation and automated interface smoke tests.
+- **0.1.0**: initial command-line auditor and synthetic example.
 
 ## License
 

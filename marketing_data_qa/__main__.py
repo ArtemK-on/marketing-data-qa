@@ -7,6 +7,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
+from contextlib import nullcontext
+from . import __version__
 
 ADS = ("date", "channel", "campaign", "currency", "spend")
 LEADS = ("lead_id", "customer_id", "created_at", "channel", "campaign", "currency")
@@ -17,7 +19,7 @@ def ratio(a,b):
 
 def load(path, cols, keys, date_col, amount_col, source, flag):
     records, excluded = {}, set()
-    with open(path, encoding="utf-8-sig", newline="") as f:
+    with (nullcontext(path) if hasattr(path, "read") else open(path, encoding="utf-8-sig", newline="")) as f:
         reader = csv.DictReader(f)
         if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames) or not set(cols).issubset(reader.fieldnames):
             raise ValueError(f"{source}: expected headers {', '.join(cols)}")
@@ -125,7 +127,7 @@ def html_report(report):
     state = "Provisional — investigate before using" if report["provisional"] else "No blocking issues detected"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marketing Data QA</title><style>
     *{{box-sizing:border-box}}body{{font:16px system-ui,sans-serif;background:#f5f7fa;color:#17223a;margin:0}}main{{max-width:1300px;margin:48px auto;padding:24px}}h1{{font-size:36px;letter-spacing:-1px;margin:0}}.label{{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:#506a9d}}section{{background:white;border:1px solid #dce3ed;border-radius:16px;padding:24px;margin:24px 0;overflow:auto}}table{{border-collapse:collapse;width:100%;font-size:14px;min-width:850px}}th,td{{text-align:right;padding:12px;border-bottom:1px solid #e4eaf2}}th{{background:#edf2fa}}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){{text-align:left}}li{{margin:8px 0}}.state{{font-weight:650;color:#31549a}}footer{{color:#526580;font-size:13px}}
-    </style></head><body><main><p class="label">Local-first · Cohort audit</p><h1>Marketing Data QA</h1><p>{cell(p['start'])} to {cell(p['end'])} · D{cell(p['window_days'])} · as of {cell(p['as_of'])}</p><p class="state">{cell(state)}</p><section><h2>Campaign metrics</h2><table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></section><section><h2>Data quality findings</h2><ul>{issues}</ul></section><section><h2>Assumptions and limits</h2><ul>{assumptions}</ul></section><footer>Offline report · No customer identifiers included · v0.1.0</footer></main></body></html>"""
+    </style></head><body><main><p class="label">Local-first · Cohort audit</p><h1>Marketing Data QA</h1><p>{cell(p['start'])} to {cell(p['end'])} · D{cell(p['window_days'])} · as of {cell(p['as_of'])}</p><p class="state">{cell(state)}</p><section><h2>Campaign metrics</h2><table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></section><section><h2>Data quality findings</h2><ul>{issues}</ul></section><section><h2>Assumptions and limits</h2><ul>{assumptions}</ul></section><footer>Offline report · No customer identifiers included · v{__version__}</footer></main></body></html>"""
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="Offline marketing export QA and cohort metrics")
