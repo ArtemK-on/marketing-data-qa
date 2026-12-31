@@ -77,6 +77,8 @@ def audit(ads_path, leads_path, payments_path, start, end, as_of, window=30):
         if start <= l["created_at"] <= end:
             k=key(l); groups[k]["leads"]+=1
             if k not in ad_keys: flag("unmatched_attribution","leads")
+    if not groups:
+        flag("no_cohort_data", "period", "error")
     first, ambiguous, cohort = {},set(),[]
     for p in sorted(payments,key=lambda r:(r["paid_at"],r["payment_id"])):
         if p["paid_at"] > as_of:

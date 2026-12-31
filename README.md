@@ -6,7 +6,7 @@ A local-first, dependency-free Python utility that audits ad-spend, CRM lead and
 
 - Duplicate IDs and conflicting duplicate records; exact duplicates are collapsed and conflicting keys excluded.
 - Malformed rows, missing attribution matches, orphan payments, impossible payment dates, currency mismatches and ambiguous first-payment attribution.
-- Cohort maturity and payments after the report cutoff date.
+- Cohort maturity, payments after the report cutoff date, and an empty selected cohort (reported as an error, not a clean reconciliation).
 - Spend, CPL, cost per paying lead, observed new-payer CAC and cohort ROAS by campaign and currency.
 
 No API keys, uploads, accounts, analytics trackers or external services are needed. The input data is processed locally. The JSON output includes line numbers, counts and campaign-level aggregates, not raw customer IDs. Keep real input files and reports outside this repository.
