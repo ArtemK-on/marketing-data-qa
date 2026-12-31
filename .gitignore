@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.csv
+*.xlsx
+*.json
+*.html
+!examples/*.csv
+!examples/report.json
+!examples/report.html

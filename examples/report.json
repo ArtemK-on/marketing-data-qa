@@ -1,0 +1,54 @@
+{
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-02",
+    "as_of": "2026-12-31",
+    "window_days": 30,
+    "mature": true
+  },
+  "provisional": false,
+  "assumptions": [
+    "Spend is aggregated once per date/channel/campaign/currency.",
+    "CAC counts first positive payments in supplied history only. Missing prior history biases new-customer counts.",
+    "Revenue is linked cohort payments, not calendar revenue or profit. Currencies are never summed.",
+    "Refunds and taxes are not modelled."
+  ],
+  "issues": [
+    {
+      "code": "exact_duplicate",
+      "source": "payments",
+      "severity": "warning",
+      "line": 6
+    }
+  ],
+  "groups": [
+    {
+      "channel": "search",
+      "campaign": "industrial",
+      "currency": "USD",
+      "spend": "200",
+      "leads": 2,
+      "paid_leads": 1,
+      "cohort_revenue": "350",
+      "observed_new_payers": 1,
+      "cpl": "100.00",
+      "cost_per_paid_lead": "200.00",
+      "observed_new_payer_cac": "200.00",
+      "cohort_roas": "1.75"
+    },
+    {
+      "channel": "social",
+      "campaign": "remarketing",
+      "currency": "USD",
+      "spend": "100",
+      "leads": 2,
+      "paid_leads": 2,
+      "cohort_revenue": "500",
+      "observed_new_payers": 2,
+      "cpl": "50.00",
+      "cost_per_paid_lead": "50.00",
+      "observed_new_payer_cac": "50.00",
+      "cohort_roas": "5.00"
+    }
+  ]
+}

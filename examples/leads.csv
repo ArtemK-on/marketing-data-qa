@@ -1,0 +1,5 @@
+lead_id,customer_id,created_at,channel,campaign,currency
+L001,C001,2026-11-01,search,industrial,USD
+L002,C002,2026-11-02,search,industrial,USD
+L003,C003,2026-11-01,social,remarketing,USD
+L004,C004,2026-11-01,social,remarketing,USD

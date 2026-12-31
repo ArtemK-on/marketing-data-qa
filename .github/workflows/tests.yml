@@ -1,0 +1,17 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - run: python -m marketing_data_qa --ads examples/ads.csv --leads examples/leads.csv --payments examples/payments.csv --start 2026-11-01 --end 2026-11-02 --as-of 2026-12-31 --output /tmp/report.json --html /tmp/report.html

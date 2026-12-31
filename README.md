@@ -1,2 +1,58 @@
-# marketing-data-qa
-Local-first data quality checks for advertising, CRM and payments. Audit duplicate records, acquisition cohorts, CAC and ROAS.
+# Marketing Data QA
+
+A local-first, dependency-free Python utility that audits ad-spend, CRM lead and payment CSV exports before calculating acquisition-cohort metrics. It is designed for marketers who need to reconcile reports without multiplying revenue through database joins or mistaking repeat payments for new customers.
+
+## What it checks
+
+- Duplicate IDs and conflicting duplicate records; exact duplicates are collapsed and conflicting keys excluded.
+- Malformed rows, missing attribution matches, orphan payments, impossible payment dates, currency mismatches and ambiguous first-payment attribution.
+- Cohort maturity and payments after the report cutoff date.
+- Spend, CPL, cost per paying lead, observed new-payer CAC and cohort ROAS by campaign and currency.
+
+No API keys, uploads, accounts, analytics trackers or external services are needed. The input data is processed locally. The JSON output includes line numbers, counts and campaign-level aggregates, not raw customer IDs. Keep real input files and reports outside this repository.
+
+## Quick start
+
+Python 3.10 or later. Download or clone this repository, open a terminal in its root and run:
+
+```bash
+python -m marketing_data_qa --ads examples/ads.csv --leads examples/leads.csv --payments examples/payments.csv --start 2026-11-01 --end 2026-11-02 --as-of 2026-12-31 --window-days 30 --output report.json --html report.html
+```
+
+Open `report.html` in your browser. The included synthetic example flags a duplicated payment and reports search spend $200/revenue $350, and social spend $100/revenue $500, without multiplying costs or counting the duplicated payment twice.
+
+## Input contract
+
+Use UTF-8 comma-separated CSV (a BOM is accepted), ISO dates (YYYY-MM-DD), decimal amounts with a period, and consistent channel/campaign labels. Export all relevant prior lead/payment history if you want new-customer CAC rather than an incomplete observed proxy.
+
+| File | Required columns | Grain |
+|---|---|---|
+| ads.csv | date, channel, campaign, currency, spend | one aggregate per date/channel/campaign/currency |
+| leads.csv | lead_id, customer_id, created_at, channel, campaign, currency | one row per lead |
+| payments.csv | payment_id, lead_id, paid_at, currency, amount | one row per positive payment |
+
+Identifiers should be stable pseudonymous keys, not names, emails or phone numbers. Attribution labels are trimmed and case-insensitive. Currency codes are normalized to uppercase three-letter strings, not converted. Payment and lead currencies must match. Aggregate ad rows to the declared grain before exporting. Negative values/refunds are flagged rather than silently netted.
+
+## How metrics work
+
+The selected period is inclusive. Spend is summed in that period, and leads are selected by their creation date. Payments are attributed only if linked to those leads and made by both the as-of date and the end of each lead's window (D0 through D30 by default). Prior valid payments are searched across **all supplied history**; customers with their first observed payment in the cohort window count once, even with installments. Tied first-payment dates across multiple leads are ambiguous and excluded from new-payer counts.
+
+CPL = spend / leads; cost per paying lead = spend / unique paid leads; observed new-payer CAC = spend / distinct observed first-paying customers; cohort ROAS = linked cohort revenue / spend. Zero denominators return null. No matched ad group means CAC/CPL are unknown. A cohort is mature when the final acquisition day has completed its window. Any error makes the report provisional. Exit 0 means generated with no errors (warnings may remain), 1 means data errors detected, 2 means execution/input format failure. Monetary values and ratios are decimal strings, and no currency totals are combined.
+
+The tool is not an attribution model or accounting system: it does not establish causal ad effects, reconcile platform-reported conversions, model refunds/taxes, or prove that a customer's first observed payment is their first-ever payment. Missing source history or omitted ad rows may still bias results. Compare to the source systems before making budget decisions.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Contributing
+
+Please report reproducible issues using synthetic data only. Describe what you expected, what happened, the command and Python version. Small pull requests with tests are welcome. Do not post real CRM exports or secrets.
+
+Initial roadmap: add configurable column mappings, CSV report export, reconciliation against platform-reported revenue, and configurable refund handling. These are proposed enhancements, not implemented functionality. Feedback from real marketing workflows will drive prioritization.
+
+## License
+
+MIT.
