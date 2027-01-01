@@ -28,11 +28,15 @@ async def main():
                 data=result.structuredContent or json.loads(result.content[0].text)
                 assert data["days_covered_by_successful_fetch"]==2
                 assert not data["coverage_complete"]
+                assert data["days_covered_by_metadata_verified_fetch"]==2
+                assert not data["metadata_verified_coverage_complete"]
+                assert data["last_successful_account_metadata"]["timezone"]=="UTC"
                 assert data["spend_by_currency"][0]["spend"]=="25"
                 status=await session.call_tool("sync_health",{})
                 assert not status.isError
                 health=status.structuredContent or json.loads(status.content[0].text)
                 assert health["latest_run"]["status"]=="success"
+                assert health["last_successful_account_metadata"]["currency"]=="USD"
         print("MCP initialize, list_tools and both read-only calls passed.")
 
 

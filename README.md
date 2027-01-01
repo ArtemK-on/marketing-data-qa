@@ -6,6 +6,8 @@ A local-first, dependency-free Python utility that audits ad-spend, CRM lead and
 
 A new optional direct Google Ads sync worker and read-only MCP interface are available. They can be run on an independent server via a scheduler, with SQLite snapshots and synthetic/demo tests. See [connected service architecture and setup](docs/connected-service.md). Live provider authorization and hosting are not configured; other provider integrations are planned. The offline CSV workflow remains available.
 
+Each sync first verifies the account ID, currency and reporting timezone through a separate customer metadata query, even if there are no campaign rows. Rolling runs use completed dates in the actual account timezone; an optional explicit timezone is a strict assertion, not a date override. Cached metadata and spend are committed together, and mismatches preserve the last successful snapshot. MCP distinguishes fetched dates from independently metadata-verified dates so older snapshots are not silently promoted to verified coverage.
+
 ## What it checks
 
 - Duplicate IDs and conflicting duplicate records; exact duplicates are collapsed and conflicting keys excluded.
